@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artify Booth - Group Photo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      text-align: center;
+      padding: 20px;
+      background: rgba(0,0,0,0.3);
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+    }
+    .header h1 {
+      font-size: 2.2em;
+      background: linear-gradient(90deg, #f093fb, #f5576c, #4facfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+    .header .event-info {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.95em;
+      margin-top: 5px;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app-layout {
+      display: flex;
+      height: calc(100vh - 90px);
+    }
+
+    /* ===== LEFT PANEL - Main Content ===== */
+    .main-panel {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+    }
+
+    /* ===== RIGHT PANEL - Participant Lobby ===== */
+    .lobby-panel {
+      width: 280px;
+      background: rgba(0,0,0,0.4);
+      border-left: 2px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .lobby-header {
+      padding: 15px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.2);
+    }
+    .lobby-header h3 {
+      font-size: 1.1em;
+      color: #4facfe;
+    }
+    .lobby-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    /* ===== PARTICIPANT CARD ===== */
+    .participant-card {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+    .participant-card:hover {
+      background: rgba(255,255,255,0.15);
+    }
+    .participant-card.selected {
+      border-color: #4facfe;
+      background: rgba(79,172,254,0.15);
+    }
+    .participant-card.vip {
+      border-color: gold;
+      background: rgba(255,215,0,0.1);
+    }
+    .participant-card.vip.selected {
+      border-color: #4facfe;
+      background: rgba(79,172,254,0.2);
+    }
+    .participant-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 10px;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .vip .participant-thumb {
+      border-color: gold;
+    }
+    .participant-name {
+      font-size: 0.95em;
+      font-weight: 500;
+    }
+    .vip-badge {
+      background: linear-gradient(135deg, #f5af19, #f12711);
+      color: white;
+      font-size: 0.65em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .vip-divider {
+      text-align: center;
+      padding: 8px;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.75em;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 8px;
+    }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; width: 100%; max-width: 700px; text-align: center; }
+    .screen.active { display: block; }
+
+    /* ===== SETUP SCREEN ===== */
+    #setup-screen .setup-box {
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 40px;
+      margin-top: 30px;
+    }
+    .setup-box h2 { margin-bottom: 20px; }
+    .setup-box input, .setup-box select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: white;
+      font-size: 1em;
+      margin-bottom: 15px;
+      outline: none;
+    }
+    .setup-box input::placeholder { color: rgba(255,255,255,0.4); }
+
+    /* ===== CAPTURE SCREEN ===== */
+    #capture-screen .camera-area {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+    }
+    #capture-screen video, #capture-screen canvas {
+      width: 100%;
+      display: block;
+      border-radius: 16px;
+    }
+    #capture-screen #preview-canvas { display: none; }
+    .countdown-overlay {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 8em;
+      font-weight: 900;
+      color: white;
+      text-shadow: 0 0 40px rgba(0,0,0,0.7);
+      display: none;
+      z-index: 10;
+    }
+
+    /* ===== NAME SCREEN ===== */
+    #name-screen .preview-photo {
+      width: 250px;
+      height: 330px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 3px solid rgba(255,255,255,0.2);
+      margin: 20px auto;
+      display: block;
+    }
+    .name-input-group {
+      display: flex;
+      gap: 10px;
+      max-width: 400px;
+      margin: 15px auto;
+    }
+    .name-input-group input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: white;
+      font-size: 1.1em;
+      outline: none;
+    }
+    .vip-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .vip-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ===== GROUP SELECT SCREEN ===== */
+    #group-screen .instructions {
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 15px;
+      font-size: 0.95em;
+    }
+    .bg-selector {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+    .bg-option {
+      width: 80px;
+      height: 50px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+      object-fit: cover;
+    }
+    .bg-option.selected { border-color: #4facfe; }
+    .bg-white {
+      background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    }
+
+    /* ===== COMPOSITE RESULT ===== */
+    #result-screen .composite-photo {
+      max-width: 100%;
+      border-radius: 16px;
+      border: 3px solid rgba(255,255,255,0.2);
+      margin: 20px auto;
+      display: block;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    .result-names {
+      font-size: 1.1em;
+      color: rgba(255,255,255,0.8);
+      margin: 10px 0;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      padding: 14px 32px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1.05em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-block;
+      margin: 5px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: #0a0a0a;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(79,172,254,0.4); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5af19, #f12711);
+      color: white;
+    }
+    .btn-capture {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      color: white;
+      font-size: 1.3em;
+      padding: 16px 48px;
+      border-radius: 50px;
+      margin-top: 15px;
+    }
+    .btn-capture:hover { transform: scale(1.05); }
+    .btn-success {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      color: #0a0a0a;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ===== MISC ===== */
+    .section-title {
+      font-size: 1.5em;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+    .flash {
+      animation: flash 0.3s;
+    }
+    @keyframes flash {
+      0% { opacity: 1; }
+      50% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .status-bar {
+      padding: 8px 15px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      margin: 10px 0;
+      font-size: 0.85em;
+      color: rgba(255,255,255,0.5);
+    }
+    .selected-count {
+      text-align: center;
+      padding: 10px;
+      font-size: 0.9em;
+      color: #4facfe;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #4facfe;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== FILE UPLOAD AREA ===== */
+    .upload-area {
+      border: 2px dashed rgba(255,255,255,0.3);
+      border-radius: 16px;
+      padding: 30px;
+      margin: 15px 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .upload-area:hover {
+      border-color: #4facfe;
+      background: rgba(79,172,254,0.05);
+    }
+    .upload-area p {
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>ARTIFY BOOTH</h1>
+    <div class="event-info" id="event-info">Group Photo Experience</div>
+  </div>
+
+  <div class="app-layout">
+    <!-- MAIN PANEL -->
+    <div class="main-panel">
+
+      <!-- SCREEN: Setup / Event Selection -->
+      <div class="screen active" id="setup-screen">
+        <div class="setup-box">
+          <h2>Welcome to Artify Booth</h2>
+          <p style="color: rgba(255,255,255,0.6); margin-bottom: 20px;">Create or join an event to start the group photo experience</p>
+
+          <input type="text" id="event-name" placeholder="Event Name (e.g. Smith Wedding)" />
+          <button class="btn btn-primary" style="width:100%;" onclick="createEvent()">Create Event</button>
+
+          <div style="margin: 20px 0; color: rgba(255,255,255,0.3);">-- or --</div>
+
+          <div id="existing-events"></div>
+
+          <div style="margin-top: 20px;">
+            <button class="btn btn-secondary" onclick="loadTestEvent()">
+              Quick Start: Load Test Event with 6 People
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN: Photo Capture -->
+      <div class="screen" id="capture-screen">
+        <p class="section-title">Step into the Booth!</p>
+        <p style="color: rgba(255,255,255,0.5); margin-bottom: 15px;">Take your photo or upload one</p>
+
+        <div class="camera-area">
+          <video id="camera-feed" autoplay playsinline></video>
+          <canvas id="preview-canvas"></canvas>
+          <div class="countdown-overlay" id="countdown">3</div>
+        </div>
+
+        <button class="btn btn-capture" id="capture-btn" onclick="capturePhoto()">
+          Take Photo
+        </button>
+
+        <div style="margin-top: 10px;">
+          <button class="btn btn-secondary" onclick="document.getElementById('file-upload').click()">
+            Upload Photo Instead
+          </button>
+          <input type="file" id="file-upload" accept="image/*" style="display:none" onchange="uploadPhoto(event)" />
+        </div>
+
+        <div id="capture-status" class="status-bar" style="display:none;"></div>
+      </div>
+
+      <!-- SCREEN: Name Entry -->
+      <div class="screen" id="name-screen">
+        <p class="section-title">Looking Great!</p>
+        <img id="name-preview" class="preview-photo" />
+
+        <div class="name-input-group">
+          <input type="text" id="person-name" placeholder="Enter your name" onkeypress="if(event.key==='Enter') registerPerson()" />
+          <button class="btn btn-primary" onclick="registerPerson()">Join</button>
+        </div>
+
+        <label class="vip-toggle">
+          <input type="checkbox" id="vip-checkbox" />
+          <span>VIP (Bride, Groom, Guest of Honor)</span>
+        </label>
+
+        <div style="margin-top: 15px;">
+          <button class="btn btn-secondary" onclick="retakePhoto()">Retake Photo</button>
+        </div>
+      </div>
+
+      <!-- SCREEN: Group Select -->
+      <div class="screen" id="group-screen">
+        <p class="section-title">Create Your Group Photo</p>
+        <p class="instructions">Select 2 or more people from the lobby on the right, choose a background, and generate your group photo!</p>
+
+        <div>
+          <p style="font-size: 0.9em; color: rgba(255,255,255,0.5); margin-bottom: 5px;">Background:</p>
+          <div class="bg-selector" id="bg-selector">
+            <div class="bg-option bg-white selected" data-bg="white" onclick="selectBg(this)"></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button class="btn btn-success" id="generate-btn" onclick="generateComposite()" disabled>
+            Generate Group Photo
+          </button>
+          <p id="select-hint" style="font-size: 0.85em; color: rgba(255,255,255,0.3); margin-top: 8px;">
+            Select at least 2 people from the lobby
+          </p>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button class="btn btn-secondary" onclick="showScreen('capture-screen'); startCamera();">
+            Add Another Person
+          </button>
+        </div>
+
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
+          <p style="font-size: 0.85em; color: rgba(255,255,255,0.4); margin-bottom: 10px;">Or load photos from your computer:</p>
+          <div class="upload-area" id="bulk-upload-area" onclick="document.getElementById('bulk-file-upload').click();"
+               ondragover="event.preventDefault(); this.style.borderColor='#4facfe'; this.style.background='rgba(79,172,254,0.1)';"
+               ondragleave="this.style.borderColor='rgba(255,255,255,0.3)'; this.style.background='transparent';"
+               ondrop="event.preventDefault(); this.style.borderColor='rgba(255,255,255,0.3)'; this.style.background='transparent'; handleBulkDrop(event);">
+            <p style="font-size: 1.2em; margin-bottom: 5px;">Load Photos from Computer</p>
+            <p>Click or drag and drop multiple photos here</p>
+            <p style="font-size: 0.8em; margin-top: 5px;">Each photo will be processed with background removal</p>
+          </div>
+          <input type="file" id="bulk-file-upload" accept="image/*" multiple style="display:none" onchange="handleBulkUpload(event)" />
+          <div id="bulk-upload-status" style="display:none;" class="status-bar"></div>
+        </div>
+      </div>
+
+      <!-- SCREEN: Result -->
+      <div class="screen" id="result-screen">
+        <p class="section-title">Your Group Photo!</p>
+        <img id="composite-result" class="composite-photo" />
+        <p class="result-names" id="result-names"></p>
+
+        <div style="margin-top: 15px;">
+          <button class="btn btn-primary" onclick="downloadComposite()">Download</button>
+          <button class="btn btn-secondary" onclick="showScreen('group-screen'); deselectAll();">Make Another</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL - Lobby -->
+    <div class="lobby-panel">
+      <div class="lobby-header">
+        <h3>Participants</h3>
+      </div>
+      <div class="lobby-list" id="lobby-list">
+        <p style="text-align:center; color: rgba(255,255,255,0.3); padding: 30px 10px; font-size: 0.85em;">
+          No participants yet. Take a photo to join!
+        </p>
+      </div>
+      <div class="selected-count" id="selected-count" style="display:none;">
+        0 selected for group photo
+      </div>
+    </div>
+  </div>
+
+<script>
+// ===== STATE =====
+let currentEventId = null;
+let currentCroppedId = null;
+let currentCroppedUrl = null;
+let selectedParticipants = new Set();
+let selectedBg = 'white';
+let cameraStream = null;
+let allParticipants = [];
+
+// ===== SCREENS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== EVENT MANAGEMENT =====
+async function createEvent() {
+  const name = document.getElementById('event-name').value || 'Test Event';
+  const res = await fetch('/api/events', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name })
+  });
+  const data = await res.json();
+  currentEventId = data.event.id;
+  document.getElementById('event-info').textContent = `${data.event.name} | Event ID: ${data.event.id}`;
+  showScreen('capture-screen');
+  startCamera();
+}
+
+async function loadTestEvent() {
+  // Create event first
+  const res = await fetch('/api/events', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Test Wedding - Smith & Jones' })
+  });
+  const data = await res.json();
+  currentEventId = data.event.id;
+  document.getElementById('event-info').textContent = `${data.event.name} | Event ID: ${data.event.id}`;
+
+  // Load test photos
+  const loadRes = await fetch(`/api/events/${currentEventId}/load-test-photos`, { method: 'POST' });
+  const loadData = await loadRes.json();
+
+  console.log('Loaded test data:', loadData);
+
+  await refreshLobby();
+  showScreen('group-screen');
+}
+
+async function loadExistingEvents() {
+  const res = await fetch('/api/events');
+  const data = await res.json();
+  const container = document.getElementById('existing-events');
+
+  if (data.events.length > 0) {
+    container.innerHTML = '<p style="color: rgba(255,255,255,0.5); margin-bottom: 10px;">Existing Events:</p>';
+    data.events.forEach(evt => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-secondary';
+      btn.style.width = '100%';
+      btn.style.marginBottom = '8px';
+      btn.textContent = `${evt.name} (${evt.id})`;
+      btn.onclick = () => joinEvent(evt.id, evt.name);
+      container.appendChild(btn);
+    });
+  }
+}
+
+async function joinEvent(eventId, name) {
+  currentEventId = eventId;
+  document.getElementById('event-info').textContent = `${name} | Event ID: ${eventId}`;
+  await refreshLobby();
+  if (allParticipants.length > 0) {
+    showScreen('group-screen');
+  } else {
+    showScreen('capture-screen');
+    startCamera();
+  }
+}
+
+// ===== CAMERA =====
+async function startCamera() {
+  try {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(t => t.stop());
+    }
+    const video = document.getElementById('camera-feed');
+    const canvas = document.getElementById('preview-canvas');
+    video.style.display = 'block';
+    canvas.style.display = 'none';
+
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 1280, height: 960, facingMode: 'user' }
+    });
+    video.srcObject = cameraStream;
+  } catch (err) {
+    console.log('Camera not available, using upload mode');
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+}
+
+async function capturePhoto() {
+  const video = document.getElementById('camera-feed');
+  const canvas = document.getElementById('preview-canvas');
+  const countdownEl = document.getElementById('countdown');
+  const btn = document.getElementById('capture-btn');
+
+  btn.disabled = true;
+
+  // Countdown
+  for (let i = 3; i >= 1; i--) {
+    countdownEl.textContent = i;
+    countdownEl.style.display = 'block';
+    await sleep(1000);
+  }
+  countdownEl.style.display = 'none';
+
+  // Flash effect
+  document.querySelector('.camera-area').classList.add('flash');
+  setTimeout(() => document.querySelector('.camera-area').classList.remove('flash'), 300);
+
+  // Capture frame
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0);
+
+  // Show preview
+  video.style.display = 'none';
+  canvas.style.display = 'block';
+  stopCamera();
+
+  // Send to server
+  const imageData = canvas.toDataURL('image/jpeg', 0.9);
+
+  const statusEl = document.getElementById('capture-status');
+  statusEl.style.display = 'block';
+  statusEl.innerHTML = '<span class="loading"></span> Processing photo...';
+
+  try {
+    const res = await fetch(`/api/events/${currentEventId}/capture-webcam`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageData })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      currentCroppedId = data.croppedId;
+      currentCroppedUrl = data.croppedUrl;
+      document.getElementById('name-preview').src = data.croppedUrl;
+      statusEl.style.display = 'none';
+      showScreen('name-screen');
+      document.getElementById('person-name').focus();
+    }
+  } catch (err) {
+    statusEl.textContent = 'Error: ' + err.message;
+  }
+
+  btn.disabled = false;
+}
+
+async function uploadPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append('photo', file);
+
+  const statusEl = document.getElementById('capture-status');
+  statusEl.style.display = 'block';
+  statusEl.innerHTML = '<span class="loading"></span> Processing photo...';
+
+  try {
+    const res = await fetch(`/api/events/${currentEventId}/capture`, {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      currentCroppedId = data.croppedId;
+      currentCroppedUrl = data.croppedUrl;
+      document.getElementById('name-preview').src = data.croppedUrl;
+      statusEl.style.display = 'none';
+      stopCamera();
+      showScreen('name-screen');
+      document.getElementById('person-name').focus();
+    }
+  } catch (err) {
+    statusEl.textContent = 'Error: ' + err.message;
+  }
+
+  // Reset file input
+  event.target.value = '';
+}
+
+function retakePhoto() {
+  showScreen('capture-screen');
+  startCamera();
+}
+
+// ===== REGISTRATION =====
+async function registerPerson() {
+  const name = document.getElementById('person-name').value.trim();
+  if (!name) return;
+
+  const isVip = document.getElementById('vip-checkbox').checked;
+
+  try {
+    const res = await fetch(`/api/events/${currentEventId}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        croppedId: currentCroppedId,
+        croppedUrl: currentCroppedUrl,
+        isVip
+      })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      // Clear inputs
+      document.getElementById('person-name').value = '';
+      document.getElementById('vip-checkbox').checked = false;
+
+      // Refresh lobby and go to group screen
+      await refreshLobby();
+      showScreen('group-screen');
+    }
+  } catch (err) {
+    console.error('Registration error:', err);
+  }
+}
+
+// ===== LOBBY =====
+async function refreshLobby() {
+  if (!currentEventId) return;
+
+  try {
+    const res = await fetch(`/api/events/${currentEventId}/participants`);
+    const data = await res.json();
+    allParticipants = data.participants;
+    renderLobby();
+  } catch (err) {
+    console.error('Lobby refresh error:', err);
+  }
+}
+
+function renderLobby() {
+  const list = document.getElementById('lobby-list');
+  const countEl = document.getElementById('selected-count');
+
+  if (allParticipants.length === 0) {
+    list.innerHTML = '<p style="text-align:center; color: rgba(255,255,255,0.3); padding: 30px 10px; font-size: 0.85em;">No participants yet. Take a photo to join!</p>';
+    countEl.style.display = 'none';
+    return;
+  }
+
+  let html = '';
+  let hasVip = false;
+  let hasRegular = false;
+
+  allParticipants.forEach(p => {
+    if (p.isVip && !hasVip) {
+      html += '<div class="vip-divider">VIP</div>';
+      hasVip = true;
+    }
+    if (!p.isVip && !hasRegular) {
+      if (hasVip) html += '<div class="vip-divider">Guests</div>';
+      hasRegular = true;
+    }
+
+    const isSelected = selectedParticipants.has(p.id);
+    const initials = p.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    html += `
+      <div class="participant-card ${p.isVip ? 'vip' : ''} ${isSelected ? 'selected' : ''}"
+           onclick="toggleParticipant('${p.id}')" data-id="${p.id}">
+        <img class="participant-thumb" src="${p.croppedUrl}" alt="${p.name}"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="participant-thumb-fallback" style="display:none; width:50px; height:50px; border-radius:50%;
+             background:linear-gradient(135deg,#4facfe,#00f2fe); color:#0a0a0a; font-weight:700; font-size:1.1em;
+             align-items:center; justify-content:center; margin-right:10px; flex-shrink:0;">${initials}</div>
+        <span class="participant-name">${p.name}</span>
+        ${p.isVip ? '<span class="vip-badge">VIP</span>' : ''}
+      </div>
+    `;
+  });
+
+  list.innerHTML = html;
+
+  // Update count
+  countEl.style.display = 'block';
+  countEl.textContent = `${selectedParticipants.size} selected for group photo`;
+}
+
+function toggleParticipant(id) {
+  if (selectedParticipants.has(id)) {
+    selectedParticipants.delete(id);
+  } else {
+    selectedParticipants.add(id);
+  }
+  renderLobby();
+  updateGenerateButton();
+}
+
+function deselectAll() {
+  selectedParticipants.clear();
+  renderLobby();
+  updateGenerateButton();
+}
+
+function updateGenerateButton() {
+  const btn = document.getElementById('generate-btn');
+  const hint = document.getElementById('select-hint');
+  if (selectedParticipants.size >= 2) {
+    btn.disabled = false;
+    hint.textContent = `Ready! ${selectedParticipants.size} people selected`;
+    hint.style.color = '#38ef7d';
+  } else {
+    btn.disabled = true;
+    hint.textContent = 'Select at least 2 people from the lobby';
+    hint.style.color = 'rgba(255,255,255,0.3)';
+  }
+}
+
+// ===== BACKGROUND SELECTION =====
+function selectBg(el) {
+  document.querySelectorAll('.bg-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedBg = el.dataset.bg;
+}
+
+// ===== COMPOSITE GENERATION =====
+async function generateComposite() {
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> Generating...';
+
+  try {
+    const res = await fetch(`/api/events/${currentEventId}/composite`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        participantIds: Array.from(selectedParticipants),
+        background: selectedBg
+      })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      document.getElementById('composite-result').src = data.compositeUrl + '?t=' + Date.now();
+      document.getElementById('result-names').textContent = data.participants.join(', ');
+      showScreen('result-screen');
+    } else {
+      alert('Error: ' + data.error);
+    }
+  } catch (err) {
+    alert('Error generating composite: ' + err.message);
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Generate Group Photo';
+  updateGenerateButton();
+}
+
+function downloadComposite() {
+  const img = document.getElementById('composite-result');
+  const link = document.createElement('a');
+  link.href = img.src;
+  link.download = 'artify-booth-group-photo.jpg';
+  link.click();
+}
+
+// ===== BULK PHOTO UPLOAD =====
+async function handleBulkUpload(event) {
+  const files = Array.from(event.target.files);
+  if (files.length === 0) return;
+  await processBulkPhotos(files);
+  event.target.value = '';
+}
+
+async function handleBulkDrop(event) {
+  const files = Array.from(event.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  if (files.length === 0) return;
+  await processBulkPhotos(files);
+}
+
+async function processBulkPhotos(files) {
+  const statusEl = document.getElementById('bulk-upload-status');
+  statusEl.style.display = 'block';
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const nameGuess = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ').replace(/^\d+\s*/, '');
+    statusEl.innerHTML = '<span class="loading"></span> Processing ' + (i + 1) + ' of ' + files.length + ': ' + file.name + '...';
+
+    try {
+      const formData = new FormData();
+      formData.append('photo', file);
+
+      const res = await fetch('/api/events/' + currentEventId + '/capture', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        // Auto-register with filename as name
+        const displayName = nameGuess || ('Person ' + (allParticipants.length + 1));
+        await fetch('/api/events/' + currentEventId + '/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: displayName,
+            croppedId: data.croppedId,
+            croppedUrl: data.croppedUrl,
+            isVip: false
+          })
+        });
+        await refreshLobby();
+      }
+    } catch (err) {
+      console.error('Bulk upload error for ' + file.name + ':', err);
+    }
+  }
+
+  statusEl.innerHTML = 'Done! Loaded ' + files.length + ' photos. You can rename people by clicking their name.';
+  setTimeout(function() { statusEl.style.display = 'none'; }, 5000);
+}
+
+// ===== UTILS =====
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// ===== INIT =====
+autoJoinWedding();
+
+async function autoJoinWedding() {
+  // Wait a moment for server to auto-load the wedding event
+  await sleep(500);
+  try {
+    const res = await fetch('/api/events');
+    const data = await res.json();
+
+    if (data.events.length >= 1) {
+      // Auto-join the first event (the pre-loaded wedding)
+      const evt = data.events[0];
+      currentEventId = evt.id;
+      document.getElementById('event-info').textContent = `${evt.name} | Group Photo Experience`;
+      await refreshLobby();
+      // Go straight to group photo screen
+      showScreen('group-screen');
+    } else {
+      // Retry after a moment - server might still be loading
+      await sleep(1500);
+      const res2 = await fetch('/api/events');
+      const data2 = await res2.json();
+      if (data2.events.length >= 1) {
+        const evt = data2.events[0];
+        currentEventId = evt.id;
+        document.getElementById('event-info').textContent = `${evt.name} | Group Photo Experience`;
+        await refreshLobby();
+        showScreen('group-screen');
+      }
+    }
+  } catch (err) {
+    console.error('Auto-join error:', err);
+    // Retry
+    await sleep(2000);
+    autoJoinWedding();
+  }
+}
+</script>
+
+</body>
+</html>

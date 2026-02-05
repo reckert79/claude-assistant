@@ -1,0 +1,16 @@
+{
+  "watchList": [],
+  "searchCriteria": {
+    "minSize": 34,
+    "refreshRate": "240Hz",
+    "displayType": "OLED",
+    "curved": true
+  },
+  "alertThresholds": {
+    "minDiscountPercent": 20,
+    "bigDealPercent": 40,
+    "priceDropAmount": 100
+  },
+  "notifyPhone": "+16174166716",
+  "notifyConversation": "1b0e49d29e154a8285686766f9b7690c"
+}

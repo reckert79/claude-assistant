@@ -1,0 +1,20 @@
+{
+  "ryan": {
+    "email": "rneck79@gmail.com",
+    "home_address": "37 Winter St, Ashland, MA",
+    "preferences": {
+      "appointment_reminders": {
+        "enabled": true,
+        "auto_calculate_travel_time": true,
+        "use_google_maps_traffic": true,
+        "notify_latest_departure_time": true
+      }
+    }
+  },
+  "nick": {
+    "preferences": {
+      "no_unsolicited_suggestions": true,
+      "exception_language_choice": true
+    }
+  }
+}

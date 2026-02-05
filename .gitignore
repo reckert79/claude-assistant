@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.save
+
+# Database
+memories.db
+
+# Logs
+*.log
+command.log
+daemon.log
+error.log
+output.log
+
+# Temp output files
+output_*.txt
+test_result.txt
+
+# OS files
+.DS_Store
+
+# Python venv
+venv/
+
+# Compiled JS (keep source TS)
+dist/
+
+# Photos and images (large binary files)
+test-portraits/
+sample-photos/
+photobooth/uploads/
+memories/
+
+# Dispatch (separate repo)
+dispatch/
+
+# Session/state files
+sessions.json
+daemon_state.json
+pang_state.json
+
+# Misc
+1
+~
+processed_messages.json

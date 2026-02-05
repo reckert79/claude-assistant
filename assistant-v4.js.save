@@ -1,0 +1,132 @@
+require('dotenv').config();
+const Anthropic = require('@anthropic-ai/sdk');
+const { execSync } = require('child_process');
+const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+const fs = require('fs');
+
+const client = new Anthropic();
+const DB_PATH = path.join(process.env.HOME, 'Library/Messages/chat.db');
+const POLL_INTERVAL = 5000;
+
+let lastMessageId = 0;
+const conversationHistory = new Map();
+
+const tools = [
+  { name: "create_reminder", description: "Create a reminder", input_schema: { type: "object", properties: { title: { type: "string" }, list: { type: "string" } }, required: ["title"] } },
+  { name: "get_reminders", description: "Get reminders", input_schema: { type: "object", properties: { list: { type: "string" } } } },
+  { name: "get_weather", description: "Get weather for a location", input_schema: { type: "object", properties: { location: { type: "string" } }, required: ["location"] } },
+  { name: "create_note", description: "Create a note", input_schema: { type: "object", properties: { title: { type: "string" }, body: { type: "string" } }, required: ["title", "body"] } },
+  { name: "get_calendar_events", description: "Get todays calendar events", input_schema: { type: "object", properties: {} } },
+  { name: "create_calendar_event", description: "Create calendar event", input_schema: { type: "object", properties: { title: { type: "string" }, date: { type: "string" }, time: { type: "string" }, duration: { type: "number" } }, required: ["title", "date", "time"] } },
+  { name: "run_shortcut", description: "Run a Siri Shortcut", input_schema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } },
+  { name: "control_music", description: "Control Music app", input_schema: { type: "object", properties: { action: { type: "string" } }, required: ["action"] } },
+  { name: "set_volume", description: "Set volume 0-100", input_schema: { type: "object", properties: { level: { type: "number" } }, required: ["level"] } },
+  { name: "get_battery", description: "Get battery status", input_schema: { type: "object", properties: {} } },
+  { name: "search_files", description: "Search files", input_schema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } },
+  { name: "calculate", description: "Math calculations", input_schema: { type: "object", properties: { expression: { type: "string" } }, required: ["expression"] } },
+  { name: "get_date_time", description: "Get current date/time", input_schema: { type: "object", properties: {} } },
+  { name: "set_timer", description: "Set a timer", input_schema: { type: "object", properties: { minutes: { type: "number" }, label: { type: "string" } }, required: ["minutes"] } },
+  { name: "open_app", description: "Open an app", input_schema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } },
+  { name: "get_clipboard", description: "Get clipboard", input_schema: { type: "object", properties: {} } },
+  { name: "set_clipboard", description: "Set clipboard", input_schema: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } }
+];
+
+function runAppleScript(script) {
+  const tmpFile = '/tmp/script.scpt';
+  fs.writeFileSync(tmpFile, script);
+  try {
+    return execSync('osascript ' + tmpFile, {timeout: 30000}).toString().trim();
+  } catch (e) {
+    return 'Error: ' + e.message;
+  }
+}
+
+function executeTool(name, input) {
+  try {
+    switch (name) {
+      case 'create_reminder':
+        const l = input.list || 'Reminders';
+        runAppleScript('tell application "Reminders" to tell list "' + l + '" to make new reminder with properties {name:"' + (input.title || '').replace(/"/g, '') + '"}');
+        return 'Created reminder: ' + input.title;
+      case 'get_reminders':
+        const rl = input.list || 'Reminders';
+        return runAppleScript('tell application "Reminders" to tell list "' + rl + '" to get name of reminders whose completed is false') || 'No reminders';
+      case 'get_weather':
+        return execSync('curl -s "wttr.in/' + encodeURIComponent(input.location) + '?format=3"', {timeout: 10000}).toString().trim();
+      case 'create_note':
+        runAppleScript('tell application "Notes" to make new note at folder "Notes" with properties {name:"' + (input.title || '').replace(/"/g, '') + '", body:"' + (input.body || '').replace(/"/g, '') + '"}');
+        return 'Created note: ' + input.title;
+      case 'get_calendar_events':
+        return runAppleScript('tell application "Calendar" to get summary of events of calendars whose start date >= (current date) and start date < ((current date) + 1 * days)') || 'No events';
+      case 'create_calendar_event':
+        return 'Event creation not fully implemented';
+      case 'run_shortcut':
+        execSync('shortcuts run "' + input.name + '"', {timeout: 30000});
+        return 'Ran shortcut: ' + input.name;
+      case 'control_music':
+        runAppleScript('tell application "Music" to ' + input.action);
+        return 'Music: ' + input.action;
+      case 'set_volume':
+        execSync('osascript -e "set volume output volume ' + input.level + '"');
+        return 'Volume set to ' + input.level;
+      case 'get_battery':
+        return execSync('pmset -g batt').toString().trim();
+      case 'search_files':
+        return execSync('mdfind "' + input.query + '" | head -5', {timeout: 10000}).toString().trim() || 'No files found';
+      case 'calculate':
+        const safe = (input.expression || '').replace(/[^0-9+\-*/().%\s]/g, '');
+        return input.expression + ' = ' + eval(safe);
+      case 'get_date_time':
+        return new Date().toString();
+      case 'set_timer':
+        const lb = input.label || 'Timer';
+        setTimeout(() => { runAppleScript('display notification "Time is up!" with title "' + lb + '"'); }, (input.minutes || 1) * 60 * 1000);
+        return 'Timer set for ' + input.minutes + ' minutes';
+      case 'open_app':
+        execSync('open -a "' + input.name + '"');
+        return 'Opened ' + input.name;
+      case 'get_clipboard':
+        return execSync('pbpaste').toString();
+      case 'set_clipboard':
+        execSync('echo "' + (input.text || '').replace(/"/g, '') + '" | pbcopy');
+        return 'Copied to clipboard';
+      default:
+        return 'Unknown tool';
+    }
+  } catch (e) {
+    return 'Tool error: ' + e.message;
+  }
+}
+
+function getRecentMessages() {
+  return new Promise((resolve, reject) => {
+    const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READONLY);
+    const query = `
+      SELECT 
+        m.ROWID,
+        m.text,
+        m.is_from_me,
+        h.id as sender,
+        c.chat_identifier,
+        c.display_name
+      FROM message m
+      LEFT JOIN handle h ON m.handle_id = h.ROWID
+      LEFT JOIN chat_message_join cmj ON m.ROWID = cmj.message_id
+      LEFT JOIN chat c ON cmj.chat_id = c.ROWID
+      WHERE m.ROWID > ? AND m.text IS NOT NULL
+      ORDER BY m.date ASC
+    `;
+    db.all(query, [lastMessageId], (err, rows) => {
+      db.close();
+      if (err) reject(err);
+      else resolve(rows || []);
+    });
+  });
+}
+
+function sendMessage(recipient, text) {
+  const clean = text.replace(/[\\"]/g, '').replace(/'/g, '');
+  let script;
+  if (recipient.startsWith('chat')) {
+    script = 'tell application "Messages" to send "' + clean + '" to chat id "' + recipient + '"';

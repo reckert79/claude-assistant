@@ -1,0 +1,28 @@
+{
+  "users": {
+    "nicklaudethorat@gmail.com": {
+      "name": "Nick",
+      "tier": "Admin",
+      "notes": [],
+      "memories": [
+        {
+          "timestamp": "2026-02-01T00:00:00.000Z",
+          "content": "Remember the word: pineapple",
+          "type": "quiz"
+        }
+      ]
+    },
+    "rneck79@gmail.com": {
+      "name": "Ryan",
+      "tier": "Admin",
+      "notes": [],
+      "memories": [
+        {
+          "timestamp": "2026-02-03T00:00:00.000Z",
+          "content": "IMPORTANT: Whenever Ryan or family discusses booking flights or travel, ALWAYS check the calendar first for any existing events (like MCAS testing, school events, appointments) that could conflict. Alert them before they book if there is a conflict.",
+          "type": "standing_instruction"
+        }
+      ]
+    }
+  }
+}

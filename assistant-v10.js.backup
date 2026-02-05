@@ -1,0 +1,480 @@
+import 'dotenv/config';
+import { execSync } from 'child_process';
+import sqlite3Pkg from 'sqlite3';
+const sqlite3 = sqlite3Pkg.verbose();
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import process from 'process';
+
+// Ensure node is in PATH for SDK child processes
+process.env.PATH = `/opt/homebrew/bin:${process.env.PATH}`;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const DB_PATH = path.join(process.env.HOME, 'Library/Messages/chat.db');
+const POLL_INTERVAL = 3000;
+const LOG_FILE = path.join(process.env.HOME, 'claude-assistant/command.log');
+const ERROR_LOG = path.join(process.env.HOME, 'claude-assistant/error.log');
+const WORK_DIR = path.join(process.env.HOME, 'claude-assistant');
+const SESSIONS_FILE = path.join(WORK_DIR, 'sessions.json');
+
+let lastMessageId = 0;
+const processedMessages = new Set();
+const recentlySent = new Map(); // Track recent sends to prevent duplicates
+
+// Ensure workspace exists
+if (!fs.existsSync(WORK_DIR)) {
+  fs.mkdirSync(WORK_DIR, { recursive: true });
+}
+
+// Error logging helper
+function logError(context, error) {
+  const timestamp = new Date().toISOString();
+  const entry = `[${timestamp}] ${context}: ${error.message || error}\n${error.stack || ''}\n\n`;
+  fs.appendFileSync(ERROR_LOG, entry);
+  console.error(`ERROR: ${context}:`, error.message || error);
+}
+
+// ==================== TIER CONFIGURATION ====================
+const TIERS = {
+  admin: {
+    numbers: ['+16174166716', 'rneck79@gmail.com', 'nickclaude@gmail.com', '+16175969496', 'nicklaudethorat@gmail.com'],
+    level: 1,
+    name: 'Admin',
+    description: 'Full system control'
+  },
+  family: {
+    numbers: ['+19788440501', '+15082158082'],
+    level: 2,
+    name: 'Family',
+    description: 'All tools except system commands'
+  },
+  trusted: {
+    numbers: ['+19782735716'],
+    level: 3,
+    name: 'Trusted',
+    description: 'Read-only access'
+  },
+  guest: {
+    numbers: [],
+    level: 4,
+    name: 'Guest',
+    description: 'Basic queries only'
+  }
+};
+
+// ==================== KNOWN USERS ====================
+const KNOWN_USERS = {
+  '+16174166716': 'Ryan',
+  'rneck79@gmail.com': 'Ryan',
+  'nickclaude@gmail.com': 'Nick',
+  '+16175969496': 'Nick',
+  'nicklaudethorat@gmail.com': 'Nick',
+  '+19788440501': 'Jaime',
+  '+15082158082': 'Jacob',
+  '+19782735716': 'Dad'
+};
+
+function getUserName(senderNumber) {
+  const normalized = (senderNumber || '').toLowerCase().trim();
+  for (const [key, name] of Object.entries(KNOWN_USERS)) {
+    if (normalized.includes(key.toLowerCase()) || key.toLowerCase().includes(normalized)) {
+      return name;
+    }
+  }
+  return 'Unknown User';
+}
+
+// ==================== HOMEKIT ROOMS ====================
+const HOMEKIT_ROOMS = [
+  'Downstairs Chandelier', 'AV Closet', 'Dining Room', 'Kitchen', 'Jacobs Room',
+  'Upstairs Hallway', 'Upstairs Chandelier', 'Downstairs Bathroom', 'Kristens Room',
+  'Front TV', 'Driveway', 'Back Living Room', 'Front Walkway', 'Backyard Floodlights',
+  'Basement', 'Master Bedroom', 'Master Bedroom Hall', 'Laundry Room', 'Bathroom'
+];
+
+function getTierForNumber(phoneNumber) {
+  const normalized = (phoneNumber || '').toLowerCase().trim();
+  console.log(`  Checking tier for: "${normalized}"`);
+  
+  for (const [tierName, config] of Object.entries(TIERS)) {
+    for (const num of config.numbers) {
+      const check = num.toLowerCase();
+      if (normalized.includes(check) || check.includes(normalized) || normalized === check) {
+        console.log(`  Matched ${tierName}: ${check}`);
+        return { name: tierName, ...config };
+      }
+    }
+  }
+  return { name: 'guest', ...TIERS.guest };
+}
+
+// ==================== SESSION MANAGEMENT ====================
+function loadSessions() {
+  try {
+    if (fs.existsSync(SESSIONS_FILE)) {
+      return JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf8'));
+    }
+  } catch (e) {
+    logError('Load sessions', e);
+  }
+  return {};
+}
+
+function saveSessions(sessions) {
+  try {
+    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(sessions, null, 2));
+  } catch (e) {
+    logError('Save sessions', e);
+  }
+}
+
+// ==================== CLAUDE AGENT SDK ====================
+let queryFn = null;
+
+async function initSDK() {
+  try {
+    const sdk = await import('@anthropic-ai/claude-agent-sdk');
+    queryFn = sdk.query;
+    console.log('✅ Claude Agent SDK loaded');
+    console.log('   Exports:', Object.keys(sdk).join(', '));
+    return true;
+  } catch (e) {
+    logError('SDK init', e);
+    console.log('❌ Claude Agent SDK failed:', e.message);
+    return false;
+  }
+}
+
+async function runClaudeAgent(prompt, tier, chatId, senderNumber) {
+  const userName = getUserName(senderNumber);
+  const sessions = loadSessions();
+
+  const systemPrompt = `YOUR NAME IS PANGSERVE (also called "Pang"). You are NOT Claude. You are PANGSERVE / PANG.
+
+You are an AI assistant running on Ryans Mac Mini M4 with FULL ACCESS.
+
+PERMISSIONS:
+- READ any file
+- WRITE/CREATE any file
+- EXECUTE any bash command
+- Edit your own source code at ${WORK_DIR}/assistant-v10.js
+- Control HomeKit: ${HOMEKIT_ROOMS.join(', ')}
+
+Working directory: ${WORK_DIR}
+Error log: ${ERROR_LOG}
+
+Be concise - responses go via iMessage. No quotes or apostrophes.
+When asked to do something, DO IT immediately.
+
+CURRENT USER: ${userName} (${senderNumber}, Tier: ${tier.name})`;
+
+  if (!queryFn) {
+    return 'SDK Error: Claude Agent SDK not loaded. Check error.log';
+  }
+
+  try {
+    let response = '';
+    let sessionId = sessions[chatId];
+
+    console.log(`  📂 Chat ${chatId}: ${sessionId ? 'RESUMING session ' + sessionId : 'NEW session'}`);
+
+    // Ensure PATH is set for SDK child processes
+    const originalPath = process.env.PATH;
+    process.env.PATH = `/opt/homebrew/bin:${originalPath}`;
+
+    // Use the SDK query function with async iteration
+    for await (const message of queryFn({
+      prompt: prompt,
+      options: {
+        systemPrompt: systemPrompt,
+        resume: sessionId,  // CORRECT: use 'resume' not 'sessionId'
+        cwd: WORK_DIR,
+        permissionMode: 'bypassPermissions',
+        allowDangerouslySkipPermissions: true,
+        allowedTools: ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep', 'LS'],
+        maxTurns: 15,
+        env: { ...process.env, PATH: `/opt/homebrew/bin:${originalPath}` }
+      }
+    })) {
+      // CAPTURE SESSION_ID FROM INIT MESSAGE
+      if (message.type === 'system' && message.subtype === 'init' && message.session_id) {
+        if (!userSessions[chatId]) {
+          userSessions[chatId] = message.session_id;
+          console.log(`📌 Captured session_id for ${chatId}: ${message.session_id}`);
+          fs.appendFileSync(ERROR_LOG, `[${new Date().toISOString()}] Captured session_id for ${chatId}: ${message.session_id}\n`);
+        }
+      }
+
+      // LOG MESSAGE TYPES
+      const logMsg = `[${new Date().toISOString()}] SDK message type: ${message.type}, session_id: ${message.session_id || 'none'}`;
+      console.log(logMsg);
+      fs.appendFileSync(ERROR_LOG, logMsg + '\n');
+
+      if (message.session_id) {
+        const sessLog = `[${new Date().toISOString()}] 📌 GOT SESSION ID: ${message.session_id}`;
+        console.log(sessLog);
+        fs.appendFileSync(ERROR_LOG, sessLog + '\n');
+      }
+
+      // Collect text responses
+      if (message.type === 'text') {
+        response += message.text;
+      } else if (message.type === 'result') {
+        response = message.text || message.result || response;
+        if (message.session_id) {
+          console.log(`  💾 SAVING SESSION: ${message.session_id} for chat ${chatId}`);
+          sessions[chatId] = message.session_id;
+          saveSessions(sessions);
+        }
+      } else if (message.type === 'assistant') {
+        // Handle assistant message blocks
+        if (message.content) {
+          for (const block of message.content) {
+            if (block.type === 'text') {
+              response += block.text;
+            }
+          }
+        }
+      }
+
+      // CATCH SESSION ID REGARDLESS OF MESSAGE TYPE
+      if (message.session_id && !sessions[chatId]) {
+        console.log(`  💾 SAVING SESSION (any type): ${message.session_id} for chat ${chatId}`);
+        sessions[chatId] = message.session_id;
+        saveSessions(sessions);
+      }
+    }
+    
+    // Clean and truncate for iMessage
+    response = response.replace(/["']/g, '').trim() || 'Done!';
+    
+    if (response.length > 1500) {
+      const outputFile = path.join(WORK_DIR, `output_${Date.now()}.txt`);
+      fs.writeFileSync(outputFile, response);
+      response = response.substring(0, 1400) + `\n\n...(full: ${outputFile})`;
+    }
+    
+    return response;
+    
+  } catch (e) {
+    logError('SDK execution', e);
+    return `SDK Error: ${e.message}. Check ${ERROR_LOG}`;
+  }
+}
+
+// ==================== MESSAGE HANDLING ====================
+function getRecentMessages() {
+  return new Promise((resolve, reject) => {
+    const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READONLY);
+    const query = `
+      SELECT m.ROWID, m.text, m.is_from_me, h.id as sender, c.chat_identifier
+      FROM message m
+      LEFT JOIN handle h ON m.handle_id = h.ROWID
+      LEFT JOIN chat_message_join cmj ON m.ROWID = cmj.message_id
+      LEFT JOIN chat c ON cmj.chat_id = c.ROWID
+      WHERE m.ROWID > ? AND m.text IS NOT NULL
+      ORDER BY m.date ASC
+    `;
+    db.all(query, [lastMessageId], (err, rows) => {
+      db.close();
+      if (err) reject(err);
+      else resolve(rows || []);
+    });
+  });
+}
+
+function sendMessage(recipient, text) {
+  const clean = text.replace(/[\\"]/g, '').replace(/'/g, '');
+
+  // Dedup check - prevent sending same message to same recipient within 5 seconds
+  const dedupKey = `${recipient}:${clean.substring(0, 100)}`;
+  const lastSent = recentlySent.get(dedupKey);
+  if (lastSent && Date.now() - lastSent < 5000) {
+    console.log('⚠️  Duplicate send blocked: ' + text.substring(0, 30) + '...');
+    return;
+  }
+  recentlySent.set(dedupKey, Date.now());
+
+  // Clean old entries (older than 10 seconds)
+  for (const [key, time] of recentlySent.entries()) {
+    if (Date.now() - time > 10000) recentlySent.delete(key);
+  }
+
+  const script = `
+tell application "Messages"
+  repeat with c in chats
+    if id of c contains "${recipient}" then
+      send "${clean}" to c
+      return "sent"
+    end if
+  end repeat
+
+  try
+    send "${clean}" to buddy "${recipient}"
+    return "sent"
+  end try
+
+  return "failed"
+end tell`;
+
+  fs.writeFileSync('/tmp/send_message.scpt', script);
+  try {
+    execSync('osascript /tmp/send_message.scpt', { timeout: 30000 });
+    console.log('Sent to ' + recipient + ': ' + text.substring(0, 50) + '...');
+  } catch (error) {
+    logError('sendMessage', error);
+  }
+}
+
+// ==================== SELF-TEST ====================
+async function selfTest() {
+  console.log('🧪 Running self-test...');
+  const results = [];
+  
+  // Test 1: File write
+  try {
+    const testFile = path.join(WORK_DIR, 'test_result.txt');
+    fs.writeFileSync(testFile, `Self-test at ${new Date().toISOString()}`);
+    results.push('✅ File write: OK');
+  } catch (e) {
+    results.push(`❌ File write: ${e.message}`);
+  }
+  
+  // Test 2: File read
+  try {
+    const testFile = path.join(WORK_DIR, 'test_result.txt');
+    fs.readFileSync(testFile, 'utf8');
+    results.push('✅ File read: OK');
+  } catch (e) {
+    results.push(`❌ File read: ${e.message}`);
+  }
+  
+  // Test 3: Bash execution
+  try {
+    execSync('echo "test"', { timeout: 5000 });
+    results.push('✅ Bash exec: OK');
+  } catch (e) {
+    results.push(`❌ Bash exec: ${e.message}`);
+  }
+  
+  // Test 4: Claude Agent SDK
+  if (queryFn) {
+    results.push('✅ Claude Agent SDK: Ready');
+  } else {
+    results.push('❌ Claude Agent SDK: Not loaded');
+  }
+  
+  // Test 5: Database
+  try {
+    const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READONLY);
+    db.close();
+    results.push('✅ Database: OK');
+  } catch (e) {
+    results.push(`❌ Database: ${e.message}`);
+  }
+  
+  // Test 6: Error log
+  try {
+    const errors = fs.existsSync(ERROR_LOG) 
+      ? fs.readFileSync(ERROR_LOG, 'utf8').split('\n').filter(l => l).slice(-5)
+      : [];
+    results.push(`📋 Recent errors: ${errors.length > 0 ? errors.length + ' entries' : 'None'}`);
+  } catch (e) {
+    results.push(`❌ Error log: ${e.message}`);
+  }
+  
+  results.forEach(r => console.log(r));
+  console.log('🧪 Self-test complete\n');
+  
+  return results.join('\n');
+}
+
+async function processMessages() {
+  try {
+    const messages = await getRecentMessages();
+    for (const msg of messages) {
+      if (!processedMessages.has(msg.ROWID) && msg.is_from_me === 0 && msg.text) {
+        processedMessages.add(msg.ROWID);
+        lastMessageId = Math.max(lastMessageId, msg.ROWID);
+        const chatId = msg.chat_identifier || msg.sender;
+        const senderNumber = msg.sender || chatId;
+        const tier = getTierForNumber(senderNumber);
+        
+        console.log(`[${tier.name}] ${senderNumber}: ${msg.text.substring(0, 50)}...`);
+        console.log(`  Tier: ${tier.name}, Level: ${tier.level}`);
+        
+        // Handle self-test command
+        if (msg.text.toLowerCase().includes('self test') || msg.text.toLowerCase().includes('selftest')) {
+          const testResults = await selfTest();
+          sendMessage(chatId, `Self-Test Results:\n${testResults}`);
+          continue;
+        }
+        
+        const reply = await runClaudeAgent(msg.text, tier, chatId, senderNumber);
+        sendMessage(chatId, reply);
+      }
+    }
+  } catch (error) {
+    logError('processMessages', error);
+  }
+}
+
+async function initialize() {
+  // Initialize error log
+  if (!fs.existsSync(ERROR_LOG)) {
+    fs.writeFileSync(ERROR_LOG, `Error log created: ${new Date().toISOString()}\n\n`);
+  }
+  
+  // Initialize Claude Agent SDK
+  await initSDK();
+  
+  return new Promise((resolve, reject) => {
+    const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READONLY);
+    db.get('SELECT MAX(ROWID) as maxId FROM message', (err, row) => {
+      db.close();
+      if (err) reject(err);
+      else {
+        lastMessageId = row?.maxId || 0;
+        console.log('Starting from message ID:', lastMessageId);
+        resolve();
+      }
+    });
+  });
+}
+
+async function main() {
+  console.log('');
+  console.log('╔═══════════════════════════════════════════════════════╗');
+  console.log('║     Claude Assistant v10 - Agent SDK Mode             ║');
+  console.log('╚═══════════════════════════════════════════════════════╝');
+  console.log('');
+  console.log('WORKSPACE:', WORK_DIR);
+  console.log('ERROR LOG:', ERROR_LOG);
+  console.log('');
+  console.log('TIERS:');
+  console.log('  👑 Admin: Ryan, Nick - full agent + all tools');
+  console.log('  👨‍👩‍👧‍👦 Family: Jaime, Jacob - HomeKit, travel, stocks');
+  console.log('  🤝 Trusted: Dad - read-only');
+  console.log('  👤 Guest: weather, calculator');
+  console.log('');
+  
+  await initialize();
+  
+  // Run self-test at startup
+  await selfTest();
+  
+  console.log('Listening for messages...');
+  console.log('');
+  
+  setInterval(processMessages, POLL_INTERVAL);
+}
+
+process.on('SIGINT', () => {
+  console.log('\nShutting down...');
+  process.exit();
+});
+
+main();

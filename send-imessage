@@ -1,0 +1,30 @@
+#!/bin/bash
+# Usage: send-imessage "chat_id" "message"
+RECIPIENT="$1"
+MESSAGE="$2"
+
+if [ -z "$RECIPIENT" ] || [ -z "$MESSAGE" ]; then
+  echo "Usage: send-imessage <chat_id> <message>"
+  exit 1
+fi
+
+# Escape for AppleScript
+CLEAN_MSG=$(echo "$MESSAGE" | sed 's/["\\]//g' | sed "s/'//g")
+
+osascript <<EOF
+tell application "Messages"
+  repeat with c in chats
+    if id of c contains "$RECIPIENT" then
+      send "$CLEAN_MSG" to c
+      return "sent"
+    end if
+  end repeat
+
+  try
+    send "$CLEAN_MSG" to buddy "$RECIPIENT"
+    return "sent"
+  end try
+
+  return "failed"
+end tell
+EOF

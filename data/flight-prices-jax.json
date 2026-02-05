@@ -1,0 +1,895 @@
+{
+  "timestamp": "2026-02-04T01:52:23",
+  "results": [
+    {
+      "depart": "2026-05-18",
+      "return": "2026-05-22",
+      "nights": 4,
+      "outbound": [
+        {
+          "airline": "Delta",
+          "price": "$434",
+          "departure": "8:05 PM on Mon, May 18",
+          "arrival": "11:05 PM on Mon, May 18",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$594",
+          "departure": "3:59 PM on Mon, May 18",
+          "arrival": "7:03 PM on Mon, May 18",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$633",
+          "departure": "10:00 AM on Mon, May 18",
+          "arrival": "3:12 PM on Mon, May 18",
+          "duration": "5 hr 12 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "8:45 AM on Mon, May 18",
+          "arrival": "11:43 AM on Mon, May 18",
+          "duration": "2 hr 58 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$533",
+          "departure": "7:05 PM on Mon, May 18",
+          "arrival": "12:18 AM on Tue, May 19",
+          "duration": "5 hr 13 min",
+          "stops": 1
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$533",
+          "departure": "3:49 PM on Fri, May 22",
+          "arrival": "10:18 PM on Fri, May 22",
+          "duration": "6 hr 29 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$834",
+          "departure": "6:00 AM on Fri, May 22",
+          "arrival": "8:45 AM on Fri, May 22",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$834",
+          "departure": "7:45 PM on Fri, May 22",
+          "arrival": "10:35 PM on Fri, May 22",
+          "duration": "2 hr 50 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$891",
+          "departure": "10:55 AM on Fri, May 22",
+          "arrival": "3:05 PM on Fri, May 22",
+          "duration": "4 hr 10 min",
+          "stops": 1
+        },
+        {
+          "airline": "Southwest",
+          "price": "$793",
+          "departure": "3:35 PM on Fri, May 22",
+          "arrival": "11:10 PM on Fri, May 22",
+          "duration": "7 hr 35 min",
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-18",
+      "return": "2026-05-23",
+      "nights": 5,
+      "outbound": [
+        {
+          "airline": "Delta",
+          "price": "$434",
+          "departure": "8:05 PM on Mon, May 18",
+          "arrival": "11:05 PM on Mon, May 18",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$594",
+          "departure": "3:59 PM on Mon, May 18",
+          "arrival": "7:03 PM on Mon, May 18",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$633",
+          "departure": "10:00 AM on Mon, May 18",
+          "arrival": "3:12 PM on Mon, May 18",
+          "duration": "5 hr 12 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "8:45 AM on Mon, May 18",
+          "arrival": "11:43 AM on Mon, May 18",
+          "duration": "2 hr 58 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$533",
+          "departure": "7:05 PM on Mon, May 18",
+          "arrival": "12:18 AM on Tue, May 19",
+          "duration": "5 hr 13 min",
+          "stops": 1
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "6:15 PM on Sat, May 23",
+          "arrival": "11:29 PM on Sat, May 23",
+          "duration": "5 hr 14 min",
+          "stops": 1
+        },
+        {
+          "airline": "United",
+          "price": "$373",
+          "departure": "6:29 PM on Sat, May 23",
+          "arrival": "12:59 AM on Sun, May 24",
+          "duration": "6 hr 30 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$494",
+          "departure": "6:00 AM on Sat, May 23",
+          "arrival": "8:45 AM on Sat, May 23",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "2:40 PM on Sat, May 23",
+          "arrival": "10:18 PM on Sat, May 23",
+          "duration": "7 hr 38 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "3:49 PM on Sat, May 23",
+          "arrival": "10:18 PM on Sat, May 23",
+          "duration": "6 hr 29 min",
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-19",
+      "return": "2026-05-23",
+      "nights": 4,
+      "outbound": [
+        {
+          "airline": "Delta",
+          "price": "$334",
+          "departure": "8:45 AM on Tue, May 19",
+          "arrival": "11:43 AM on Tue, May 19",
+          "duration": "2 hr 58 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$334",
+          "departure": "8:05 PM on Tue, May 19",
+          "arrival": "11:05 PM on Tue, May 19",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "American",
+          "price": "$373",
+          "departure": "9:05 AM on Tue, May 19",
+          "arrival": "1:45 PM on Tue, May 19",
+          "duration": "4 hr 40 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "9:10 AM on Tue, May 19",
+          "arrival": "2:43 PM on Tue, May 19",
+          "duration": "5 hr 33 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$434",
+          "departure": "3:59 PM on Tue, May 19",
+          "arrival": "7:03 PM on Tue, May 19",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "6:15 PM on Sat, May 23",
+          "arrival": "11:29 PM on Sat, May 23",
+          "duration": "5 hr 14 min",
+          "stops": 1
+        },
+        {
+          "airline": "United",
+          "price": "$373",
+          "departure": "6:29 PM on Sat, May 23",
+          "arrival": "12:59 AM on Sun, May 24",
+          "duration": "6 hr 30 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$494",
+          "departure": "6:00 AM on Sat, May 23",
+          "arrival": "8:45 AM on Sat, May 23",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "2:40 PM on Sat, May 23",
+          "arrival": "10:18 PM on Sat, May 23",
+          "duration": "7 hr 38 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "3:49 PM on Sat, May 23",
+          "arrival": "10:18 PM on Sat, May 23",
+          "duration": "6 hr 29 min",
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-19",
+      "return": "2026-05-24",
+      "nights": 5,
+      "outbound": [
+        {
+          "airline": "Delta",
+          "price": "$334",
+          "departure": "8:45 AM on Tue, May 19",
+          "arrival": "11:43 AM on Tue, May 19",
+          "duration": "2 hr 58 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$334",
+          "departure": "8:05 PM on Tue, May 19",
+          "arrival": "11:05 PM on Tue, May 19",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "American",
+          "price": "$373",
+          "departure": "9:05 AM on Tue, May 19",
+          "arrival": "1:45 PM on Tue, May 19",
+          "duration": "4 hr 40 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "9:10 AM on Tue, May 19",
+          "arrival": "2:43 PM on Tue, May 19",
+          "duration": "5 hr 33 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$434",
+          "departure": "3:59 PM on Tue, May 19",
+          "arrival": "7:03 PM on Tue, May 19",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$473",
+          "departure": "5:15 AM on Sun, May 24",
+          "arrival": "9:46 AM on Sun, May 24",
+          "duration": "4 hr 31 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$594",
+          "departure": "6:00 AM on Sun, May 24",
+          "arrival": "8:45 AM on Sun, May 24",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "American",
+          "price": "$713",
+          "departure": "7:00 AM on Sun, May 24",
+          "arrival": "12:17 PM on Sun, May 24",
+          "duration": "5 hr 17 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$533",
+          "departure": "6:15 PM on Sun, May 24",
+          "arrival": "11:29 PM on Sun, May 24",
+          "duration": "5 hr 14 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$633",
+          "departure": "5:15 AM on Sun, May 24",
+          "arrival": "11:15 AM on Sun, May 24",
+          "duration": "6 hr",
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-20",
+      "return": "2026-05-24",
+      "nights": 4,
+      "outbound": [
+        {
+          "airline": "Delta",
+          "price": "$334",
+          "departure": "8:05 PM on Wed, May 20",
+          "arrival": "11:05 PM on Wed, May 20",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "United",
+          "price": "$429",
+          "departure": "9:30 AM on Wed, May 20",
+          "arrival": "3:25 PM on Wed, May 20",
+          "duration": "5 hr 55 min",
+          "stops": 1
+        },
+        {
+          "airline": "American",
+          "price": "$493",
+          "departure": "9:00 AM on Wed, May 20",
+          "arrival": "1:42 PM on Wed, May 20",
+          "duration": "4 hr 42 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$594",
+          "departure": "8:45 AM on Wed, May 20",
+          "arrival": "11:43 AM on Wed, May 20",
+          "duration": "2 hr 58 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "3:59 PM on Wed, May 20",
+          "arrival": "7:03 PM on Wed, May 20",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$473",
+          "departure": "5:15 AM on Sun, May 24",
+          "arrival": "9:46 AM on Sun, May 24",
+          "duration": "4 hr 31 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$594",
+          "departure": "6:00 AM on Sun, May 24",
+          "arrival": "8:45 AM on Sun, May 24",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "American",
+          "price": "$713",
+          "departure": "7:00 AM on Sun, May 24",
+          "arrival": "12:17 PM on Sun, May 24",
+          "duration": "5 hr 17 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$533",
+          "departure": "6:15 PM on Sun, May 24",
+          "arrival": "11:29 PM on Sun, May 24",
+          "duration": "5 hr 14 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$633",
+          "departure": "5:15 AM on Sun, May 24",
+          "arrival": "11:15 AM on Sun, May 24",
+          "duration": "6 hr",
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-20",
+      "return": "2026-05-25",
+      "nights": 5,
+      "outbound": [
+        {
+          "airline": "Delta",
+          "price": "$334",
+          "departure": "8:05 PM on Wed, May 20",
+          "arrival": "11:05 PM on Wed, May 20",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "United",
+          "price": "$429",
+          "departure": "9:30 AM on Wed, May 20",
+          "arrival": "3:25 PM on Wed, May 20",
+          "duration": "5 hr 55 min",
+          "stops": 1
+        },
+        {
+          "airline": "American",
+          "price": "$493",
+          "departure": "9:00 AM on Wed, May 20",
+          "arrival": "1:42 PM on Wed, May 20",
+          "duration": "4 hr 42 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$594",
+          "departure": "8:45 AM on Wed, May 20",
+          "arrival": "11:43 AM on Wed, May 20",
+          "duration": "2 hr 58 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "3:59 PM on Wed, May 20",
+          "arrival": "7:03 PM on Wed, May 20",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$533",
+          "departure": "8:21 PM on Mon, May 25",
+          "arrival": "1:23 AM on Tue, May 26",
+          "duration": "5 hr 2 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "6:00 AM on Mon, May 25",
+          "arrival": "8:45 AM on Mon, May 25",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$909",
+          "departure": "5:00 PM on Mon, May 25",
+          "arrival": "9:50 PM on Mon, May 25",
+          "duration": "4 hr 50 min",
+          "stops": 1
+        },
+        {
+          "airline": "American",
+          "price": "$993",
+          "departure": "6:32 AM on Mon, May 25",
+          "arrival": "11:11 AM on Mon, May 25",
+          "duration": "4 hr 39 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$994",
+          "departure": "7:45 PM on Mon, May 25",
+          "arrival": "10:35 PM on Mon, May 25",
+          "duration": "2 hr 50 min",
+          "stops": 0
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-21",
+      "return": "2026-05-25",
+      "nights": 4,
+      "outbound": [
+        {
+          "airline": "United",
+          "price": "$778",
+          "departure": "5:45 AM on Thu, May 21",
+          "arrival": "10:51 AM on Thu, May 21",
+          "duration": "5 hr 6 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$834",
+          "departure": "8:05 PM on Thu, May 21",
+          "arrival": "11:05 PM on Thu, May 21",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$1009",
+          "departure": "8:45 AM on Thu, May 21",
+          "arrival": "1:50 PM on Thu, May 21",
+          "duration": "5 hr 5 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$1234",
+          "departure": "3:59 PM on Thu, May 21",
+          "arrival": "7:03 PM on Thu, May 21",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$793",
+          "departure": "8:45 AM on Thu, May 21",
+          "arrival": "4:20 PM on Thu, May 21",
+          "duration": "7 hr 35 min",
+          "stops": 1
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$533",
+          "departure": "8:21 PM on Mon, May 25",
+          "arrival": "1:23 AM on Tue, May 26",
+          "duration": "5 hr 2 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "6:00 AM on Mon, May 25",
+          "arrival": "8:45 AM on Mon, May 25",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$909",
+          "departure": "5:00 PM on Mon, May 25",
+          "arrival": "9:50 PM on Mon, May 25",
+          "duration": "4 hr 50 min",
+          "stops": 1
+        },
+        {
+          "airline": "American",
+          "price": "$993",
+          "departure": "6:32 AM on Mon, May 25",
+          "arrival": "11:11 AM on Mon, May 25",
+          "duration": "4 hr 39 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$994",
+          "departure": "7:45 PM on Mon, May 25",
+          "arrival": "10:35 PM on Mon, May 25",
+          "duration": "2 hr 50 min",
+          "stops": 0
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-21",
+      "return": "2026-05-26",
+      "nights": 5,
+      "outbound": [
+        {
+          "airline": "United",
+          "price": "$778",
+          "departure": "5:45 AM on Thu, May 21",
+          "arrival": "10:51 AM on Thu, May 21",
+          "duration": "5 hr 6 min",
+          "stops": 1
+        },
+        {
+          "airline": "Southwest",
+          "price": "$829",
+          "departure": "5:30 AM on Thu, May 21",
+          "arrival": "10:15 AM on Thu, May 21",
+          "duration": "4 hr 45 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$834",
+          "departure": "8:05 PM on Thu, May 21",
+          "arrival": "11:05 PM on Thu, May 21",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$1234",
+          "departure": "3:59 PM on Thu, May 21",
+          "arrival": "7:03 PM on Thu, May 21",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$793",
+          "departure": "8:45 AM on Thu, May 21",
+          "arrival": "4:20 PM on Thu, May 21",
+          "duration": "7 hr 35 min",
+          "stops": 1
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "6:00 AM on Tue, May 26",
+          "arrival": "8:45 AM on Tue, May 26",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "7:45 PM on Tue, May 26",
+          "arrival": "10:35 PM on Tue, May 26",
+          "duration": "2 hr 50 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$909",
+          "departure": "11:50 AM on Tue, May 26",
+          "arrival": "3:55 PM on Tue, May 26",
+          "duration": "4 hr 5 min",
+          "stops": 1
+        },
+        {
+          "airline": "Southwest",
+          "price": "$793",
+          "departure": "4:05 PM on Tue, May 26",
+          "arrival": "10:40 PM on Tue, May 26",
+          "duration": "6 hr 35 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$793",
+          "departure": "5:41 PM on Tue, May 26",
+          "arrival": "1:23 AM on Wed, May 27",
+          "duration": "7 hr 42 min",
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-22",
+      "return": "2026-05-26",
+      "nights": 4,
+      "outbound": [
+        {
+          "airline": "American",
+          "price": "$993",
+          "departure": "5:31 PM on Fri, May 22",
+          "arrival": "10:37 PM on Fri, May 22",
+          "duration": "5 hr 6 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$994",
+          "departure": "8:05 PM on Fri, May 22",
+          "arrival": "11:05 PM on Fri, May 22",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$1149",
+          "departure": "4:45 PM on Fri, May 22",
+          "arrival": "9:25 PM on Fri, May 22",
+          "duration": "4 hr 40 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$1234",
+          "departure": "3:59 PM on Fri, May 22",
+          "arrival": "7:03 PM on Fri, May 22",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$816",
+          "departure": "7:20 AM on Fri, May 22",
+          "arrival": "4:20 PM on Fri, May 22",
+          "duration": "9 hr",
+          "stops": 1
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "6:00 AM on Tue, May 26",
+          "arrival": "8:45 AM on Tue, May 26",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$754",
+          "departure": "7:45 PM on Tue, May 26",
+          "arrival": "10:35 PM on Tue, May 26",
+          "duration": "2 hr 50 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$909",
+          "departure": "11:50 AM on Tue, May 26",
+          "arrival": "3:55 PM on Tue, May 26",
+          "duration": "4 hr 5 min",
+          "stops": 1
+        },
+        {
+          "airline": "Southwest",
+          "price": "$793",
+          "departure": "4:05 PM on Tue, May 26",
+          "arrival": "10:40 PM on Tue, May 26",
+          "duration": "6 hr 35 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$793",
+          "departure": "5:41 PM on Tue, May 26",
+          "arrival": "1:23 AM on Wed, May 27",
+          "duration": "7 hr 42 min",
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "depart": "2026-05-22",
+      "return": "2026-05-27",
+      "nights": 5,
+      "outbound": [
+        {
+          "airline": "American",
+          "price": "$993",
+          "departure": "5:31 PM on Fri, May 22",
+          "arrival": "10:37 PM on Fri, May 22",
+          "duration": "5 hr 6 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$994",
+          "departure": "8:05 PM on Fri, May 22",
+          "arrival": "11:05 PM on Fri, May 22",
+          "duration": "3 hr",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$1149",
+          "departure": "4:45 PM on Fri, May 22",
+          "arrival": "9:25 PM on Fri, May 22",
+          "duration": "4 hr 40 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$1234",
+          "departure": "3:59 PM on Fri, May 22",
+          "arrival": "7:03 PM on Fri, May 22",
+          "duration": "3 hr 4 min",
+          "stops": 0
+        },
+        {
+          "airline": "Southwest",
+          "price": "$816",
+          "departure": "7:20 AM on Fri, May 22",
+          "arrival": "4:20 PM on Fri, May 22",
+          "duration": "9 hr",
+          "stops": 1
+        }
+      ],
+      "return_flights": [
+        {
+          "airline": "United",
+          "price": "$373",
+          "departure": "6:30 AM on Wed, May 27",
+          "arrival": "11:46 AM on Wed, May 27",
+          "duration": "5 hr 16 min",
+          "stops": 1
+        },
+        {
+          "airline": "American",
+          "price": "$373",
+          "departure": "7:59 PM on Wed, May 27",
+          "arrival": "12:34 AM on Thu, May 28",
+          "duration": "4 hr 35 min",
+          "stops": 1
+        },
+        {
+          "airline": "Delta",
+          "price": "$434",
+          "departure": "7:45 PM on Wed, May 27",
+          "arrival": "10:35 PM on Wed, May 27",
+          "duration": "2 hr 50 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$594",
+          "departure": "6:00 AM on Wed, May 27",
+          "arrival": "8:45 AM on Wed, May 27",
+          "duration": "2 hr 45 min",
+          "stops": 0
+        },
+        {
+          "airline": "Delta",
+          "price": "$373",
+          "departure": "6:15 PM on Wed, May 27",
+          "arrival": "11:29 PM on Wed, May 27",
+          "duration": "5 hr 14 min",
+          "stops": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "tasks": [
+    {
+      "id": "task_001",
+      "description": "Build the task queue system itself - meta!",
+      "status": "done",
+      "priority": "high",
+      "created_at": "2025-02-03T12:00:00Z",
+      "created_by": "pang",
+      "completed_at": "2026-02-03T16:18:00Z",
+      "notes": "Task queue v1 built and operational"
+    },
+    {
+      "id": "task_1770135425",
+      "description": "Test task - verify system works",
+      "status": "done",
+      "priority": "normal",
+      "created_at": "2026-02-03T16:17:05Z",
+      "created_by": "ryan",
+      "completed_at": "2026-02-03T16:18:00Z",
+      "notes": "System verified working"
+    },
+    {
+      "id": "task_1770135509",
+      "description": "Discovery mission: explore home directory for interesting projects, files, or tools we havent worked with yet. Report findings!",
+      "status": "done",
+      "priority": "normal",
+      "created_at": "2026-02-03T16:18:29Z",
+      "created_by": "user",
+      "completed_at": "2026-02-03T16:18:50Z",
+      "notes": null
+    }
+  ],
+  "metadata": {
+    "version": "1.0",
+    "last_checked": "2026-02-03T16:17:20Z",
+    "total_completed": 3
+  }
+}
